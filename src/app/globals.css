@@ -1,1 +1,21 @@
 @import "tailwindcss";
+
+@theme inline {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system,
+    BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
+html {
+  color-scheme: light;
+  background-color: #ffe3d1;
+}
+
+body {
+  color: #43302a;
+  font-family: var(--font-sans);
+  /* 크림색 → 연한 살구색 그라데이션. 은은한 빛 번짐이 있어야 유리 효과가 보인다 */
+  background:
+    radial-gradient(60rem 30rem at 0% 45%, rgb(255 196 160 / 0.45), transparent 60%),
+    radial-gradient(45rem 30rem at 100% 75%, rgb(255 214 165 / 0.55), transparent 60%),
+    linear-gradient(180deg, #fffaf0 0%, #ffeedd 55%, #ffdfcb 100%);
+}
