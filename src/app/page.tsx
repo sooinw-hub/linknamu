@@ -1,29 +1,39 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import LinkCard from "@/components/LinkCard";
 import ProfileHeader from "@/components/ProfileHeader";
+import { links, profile } from "@/lib/links";
+import { getClickCounts } from "@/lib/mongodb";
 
-// 보여 주기용 더미 데이터 (나중에 실제 내용으로 교체)
-const profile = {
-  name: "오드리 량",
-  bio: "나를 사랑하는 나\n날마다, 조금씩, 천천히\n행복해 줘라",
-  avatarSrc: "/오드리 량.jpg",
-};
+function LinkList({ counts }: { counts?: Record<string, number> }) {
+  return (
+    <nav className="flex w-full flex-col gap-5" aria-label="링크 목록">
+      {links.map((link) => (
+        <LinkCard
+          key={link.id}
+          {...link}
+          clicks={counts ? (counts[link.id] ?? 0) : undefined}
+        />
+      ))}
+    </nav>
+  );
+}
 
-const links = [
-  { emoji: "💻", title: "깃허브", href: "https://github.com/sooinw" },
-  { emoji: "💼", title: "Linkedin", href: "https://www.linkedin.com" },
-  { emoji: "✍️", title: "Blog", href: "https://example.com/blog" },
-];
+// 클릭 수는 접속할 때마다 DB에서 새로 읽는다
+async function LinkListWithCounts() {
+  await connection();
+  return <LinkList counts={await getClickCounts()} />;
+}
 
 export default function Home() {
   return (
     <div className="flex flex-1 justify-center">
       <main className="flex w-full max-w-md flex-col items-center gap-10 px-7 py-16 sm:py-24">
         <ProfileHeader {...profile} />
-        <nav className="flex w-full flex-col gap-5" aria-label="링크 목록">
-          {links.map((link) => (
-            <LinkCard key={link.title} {...link} />
-          ))}
-        </nav>
+        {/* DB 응답을 기다리는 동안에도 링크는 바로 누를 수 있다 */}
+        <Suspense fallback={<LinkList />}>
+          <LinkListWithCounts />
+        </Suspense>
       </main>
     </div>
   );
